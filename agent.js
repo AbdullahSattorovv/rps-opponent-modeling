@@ -19,14 +19,15 @@
   };
 
   function createAgent({ random = Math.random, decay = 0.9, eta = 1.5,
-    epsilon = 0.05, contexts = Object.keys(CONTEXTS) } = {}) {
+    epsilon = 0.05, guard = 2, shifts = [0, 1, 2], contexts = Object.keys(CONTEXTS) } = {}) {
     const history = [];
     const tables = contexts.map(() => new Map());
-    // Each predictor gets 3 "experts": take it literally, or assume the
+    // Each predictor gets up to 3 "experts": take it literally, or assume the
     // opponent is second-guessing it by one or two steps.
     const experts = contexts.flatMap((name, i) =>
-      [0, 1, 2].map((shift) => ({ name, i, shift, score: 0 })));
+      shifts.map((shift) => ({ name, i, shift, score: 0 })));
     let pending = null;
+    let recent = 0; // moving average of the agent's own payoff
 
     function predict(i) {
       const counts = tables[i].get(CONTEXTS[contexts[i]](history)) || [0, 0, 0];
@@ -43,8 +44,10 @@
       const raw = experts.map((e) => Math.exp(eta * (e.score - top)));
       const z = raw.reduce((a, b) => a + b);
       const weights = raw.map((w) => w / z);
-      const policy = [epsilon / 3, epsilon / 3, epsilon / 3];
-      actions.forEach((a, k) => { policy[a] += (1 - epsilon) * weights[k]; });
+      // Guard: play closer to uniform while the agent is losing.
+      const mix = Math.min(1, epsilon + guard * Math.max(0, -recent));
+      const policy = [mix / 3, mix / 3, mix / 3];
+      actions.forEach((a, k) => { policy[a] += (1 - mix) * weights[k]; });
       let r = random();
       let move = 0;
       while (move < 2 && r >= policy[move]) r -= policy[move++];
@@ -68,6 +71,7 @@
         counts[opponentMove] += 1;
         tables[i].set(key, counts);
       });
+      recent = 0.9 * recent + 0.1 * payoff(pending.move, opponentMove);
       history.push([opponentMove, pending.move]);
       pending = null;
     }

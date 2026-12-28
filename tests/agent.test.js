@@ -21,3 +21,12 @@ test('learns to beat a constant opponent', () => {
 test('rejects invalid moves', () => {
   assert.throws(() => createAgent().observe(3), RangeError);
 });
+
+test('guard moves a losing agent toward uniform play', () => {
+  const lose = (guard) => {
+    const agent = createAgent({ guard, random: () => 0.5 });
+    for (let i = 0; i < 40; i++) agent.observe((agent.act().move + 1) % 3);
+    return Math.max(...agent.act().policy);
+  };
+  assert.ok(lose(2) < lose(0));
+});

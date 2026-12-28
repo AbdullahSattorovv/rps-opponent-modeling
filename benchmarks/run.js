@@ -26,6 +26,8 @@ const AGENTS = {
   Ensemble: {},
 };
 
+module.exports = { rng, pick, OPPONENTS, match, summarize };
+
 function match(options, opponent, seed, rounds = 300) {
   const agent = createAgent({ ...options, random: rng(seed) });
   const r = rng(seed + 100000);
@@ -47,9 +49,11 @@ function summarize(xs) {
   return `${mean.toFixed(3)} ± ${(1.96 * Math.sqrt(variance / xs.length)).toFixed(3)}`;
 }
 
+if (require.main === module) {
 console.log(`| Opponent | ${Object.keys(AGENTS).join(' | ')} |\n|---|---|---|---|`);
 for (const [name, opponent] of Object.entries(OPPONENTS)) {
   const cells = Object.values(AGENTS).map((o) =>
     summarize(Array.from({ length: 100 }, (_, s) => match(o, opponent, s + 1))));
   console.log(`| ${name} | ${cells.join(' | ')} |`);
+}
 }

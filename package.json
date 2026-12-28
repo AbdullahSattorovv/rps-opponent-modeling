@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "test": "node --test tests/*.test.js",
-    "benchmark": "node benchmarks/run.js"
+    "benchmark": "node benchmarks/run.js",
+    "robustness": "node benchmarks/robustness.js"
   }
 }
