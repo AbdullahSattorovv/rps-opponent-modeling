@@ -14,42 +14,62 @@
   <h1>Can the AI read you?</h1>
   <p>It learns your habits as you play, entirely in your browser.</p>
 </header>
-<section class="arena" aria-label="Game">
-  <figure class="side you"><svg id="hand-you" class="hand" viewBox="0 0 200 160" aria-hidden="true"></svg><figcaption>You <b id="wins">0</b></figcaption></figure>
-  <div class="verdict" role="status"><strong id="result"></strong><span id="round"></span></div>
-  <figure class="side ai"><svg id="hand-ai" class="hand" viewBox="0 0 200 160" aria-hidden="true"></svg><figcaption>AI <b id="losses">0</b></figcaption></figure>
-</section>
-<div class="moves">
-  <button data-move="rock">Rock <kbd>R</kbd></button>
-  <button data-move="paper">Paper <kbd>P</kbd></button>
-  <button data-move="scissors">Scissors <kbd>S</kbd></button>
+<div class="layout">
+<div class="play">
+  <section class="arena" aria-label="Game">
+    <figure class="side you"><figcaption>You <b id="wins">0</b></figcaption><svg id="hand-you" class="hand" viewBox="0 0 200 170" aria-hidden="true"></svg></figure>
+    <figure class="side ai"><figcaption>AI <b id="losses">0</b></figcaption><svg id="hand-ai" class="hand" viewBox="0 0 200 170" aria-hidden="true"></svg></figure>
+    <div class="verdict" role="status"><strong id="result"></strong><span id="round"></span></div>
+  </section>
+  <div class="moves">
+    <button data-move="rock">Rock <kbd>R</kbd></button>
+    <button data-move="paper">Paper <kbd>P</kbd></button>
+    <button data-move="scissors">Scissors <kbd>S</kbd></button>
+  </div>
+  <div class="toolbar">
+    <label>Opponent
+      <select id="level">
+        <option value="full">Full ensemble</option>
+        <option value="frequency">Frequency counter</option>
+        <option value="random">Random baseline</option>
+      </select>
+    </label>
+    <label>Match
+      <select id="target">
+        <option value="0">Endless</option>
+        <option value="5">First to 5</option>
+        <option value="10">First to 10</option>
+      </select>
+    </label>
+    <button id="reset">Forget me</button>
+    <button id="export">Export session</button>
+  </div>
+  <ol id="history" aria-label="Recent results, newest last"></ol>
 </div>
-<div class="toolbar">
-  <label>Opponent
-    <select id="level">
-      <option value="full">Full ensemble</option>
-      <option value="frequency">Frequency counter</option>
-      <option value="random">Random baseline</option>
-    </select>
-  </label>
-  <button id="reset">Reset</button>
-  <button id="export">Export session</button>
-</div>
-<section>
+<aside>
+  <dl class="stats">
+    <div><dt>AI read you</dt><dd id="read">–</dd></div>
+    <div><dt>Win streak</dt><dd id="streak">0</dd></div>
+    <div><dt>Ties</dt><dd id="ties">0</dd></div>
+  </dl>
+  <p class="note">Guessing alone would read you about 33% of the time.</p>
   <h2>Who is ahead</h2>
   <svg id="chart" viewBox="0 0 600 120" preserveAspectRatio="none" role="img" aria-label="Your wins minus AI wins over time"><line x1="0" x2="600" y1="60" y2="60"/><polyline id="lead"/></svg>
-  <p id="summary"></p>
-</section>
-<section>
+  <p id="summary" class="note"></p>
   <h2>What the AI expected from you</h2>
   <label class="bar">Rock <meter id="p-rock" max="1"></meter><span id="v-rock"></span></label>
   <label class="bar">Paper <meter id="p-paper" max="1"></meter><span id="v-paper"></span></label>
   <label class="bar">Scissors <meter id="p-scissors" max="1"></meter><span id="v-scissors"></span></label>
-  <p id="insight"></p>
-</section>
+  <h2>Which model it trusts</h2>
+  <div id="models"></div>
+  <p id="insight" class="note"></p>
+</aside>
+</div>
 <footer><a href="https://github.com/AbdullahSattorovv/rps-opponent-modeling">Method, benchmarks and source code</a></footer>
 </main>
 <script src="agent.js"></script>
+<script src="stats.js"></script>
+<script src="hands.js"></script>
 <script src="index.js"></script>
 </body>
 </html>
