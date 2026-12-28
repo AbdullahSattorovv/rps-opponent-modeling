@@ -54,7 +54,10 @@
       const lead = argmax(weights);
       const e = experts[lead];
       const prediction = [0, 1, 2].map((m) => preds[e.i][(m - e.shift + 3) % 3]);
-      pending = { move, actions, policy, prediction,
+      // Total expert weight behind each predictor, for the explanation panel.
+      const models = contexts.map((name, i) => ({ name,
+        weight: experts.reduce((s, x, k) => s + (x.i === i ? weights[k] : 0), 0) }));
+      pending = { move, actions, policy, prediction, models,
         leader: e.name, shift: e.shift, weight: weights[lead] };
       return pending;
     }

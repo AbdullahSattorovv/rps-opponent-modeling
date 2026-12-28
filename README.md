@@ -4,6 +4,12 @@ Rock, Paper, Scissors against an AI that learns your habits online, in the brows
 
 **[Play it](https://abdullahsattorovv.github.io/rps-opponent-modeling/)**
 
+## Features
+- Animated hands, endless play or first-to-5 and first-to-10 matches.
+- Rematches keep the model's memory; **Forget me** clears it.
+- Live view of the predicted move distribution and the weight behind each model.
+- **AI read you**: how often the leading expert's top guess matched your move (chance is about 33%).
+
 ## Method
 - **Predictors:** five context models with exponentially decayed, smoothed counts over your moves and past rounds.
 - **Second-guessing:** each prediction is also shifted by one and two moves, giving 15 experts.
