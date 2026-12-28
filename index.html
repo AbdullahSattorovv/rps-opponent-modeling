@@ -1,51 +1,55 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="Play Rock, Paper, Scissors against an online-learning opponent model." />
-    <title>RPS Opponent Modeling | Abdullah Sattorov</title>
-    <link rel="stylesheet" href="style.css" />
-    <script src="agent.js" defer></script>
-    <script src="index.js" defer></script>
-  </head>
-  <body>
-    <main class="page">
-      <section class="game" aria-labelledby="game-title">
-        <p class="eyebrow">ONLINE LEARNING</p>
-        <h1 id="game-title">Can the AI read you?</h1>
-        <p class="intro">It learns your patterns as you play, entirely in your browser.</p>
-
-        <div class="moves" aria-label="Choose your move">
-          <button class="move-button" type="button" data-move="rock" aria-label="Choose rock">
-            <span aria-hidden="true">✊</span><small>Rock</small>
-          </button>
-          <button class="move-button" type="button" data-move="paper" aria-label="Choose paper">
-            <span aria-hidden="true">✋</span><small>Paper</small>
-          </button>
-          <button class="move-button" type="button" data-move="scissors" aria-label="Choose scissors">
-            <span aria-hidden="true">✌️</span><small>Scissors</small>
-          </button>
-        </div>
-
-        <p class="result" id="result" aria-live="polite">Make your first move.</p>
-        <p class="round" id="round" aria-live="polite"></p>
-        <p class="score" id="score" aria-live="polite"></p>
-
-        <section class="panel" aria-label="Model prediction">
-<p>What the AI expected you to play last round</p>
-<label>Rock <meter id="p-rock" min="0" max="1"></meter> <span id="v-rock"></span></label>
-<label>Paper <meter id="p-paper" min="0" max="1"></meter> <span id="v-paper"></span></label>
-<label>Scissors <meter id="p-scissors" min="0" max="1"></meter> <span id="v-scissors"></span></label>
-<p id="insight"></p>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Play Rock, Paper, Scissors against an online-learning opponent model.">
+<title>RPS Opponent Modeling | Abdullah Sattorov</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<header>
+  <h1>Can the AI read you?</h1>
+  <p>It learns your habits as you play, entirely in your browser.</p>
+</header>
+<section class="arena" aria-label="Game">
+  <figure class="side you"><svg id="hand-you" class="hand" viewBox="0 0 200 160" aria-hidden="true"></svg><figcaption>You <b id="wins">0</b></figcaption></figure>
+  <div class="verdict" role="status"><strong id="result"></strong><span id="round"></span></div>
+  <figure class="side ai"><svg id="hand-ai" class="hand" viewBox="0 0 200 160" aria-hidden="true"></svg><figcaption>AI <b id="losses">0</b></figcaption></figure>
 </section>
-
-        <div class="actions">
-          <button class="secondary-button" id="reset" type="button">Reset game and model</button>
-          <button class="secondary-button" id="export" type="button">Export session</button>
-        </div>
-        <p class="hint">Keyboard: R, P, or S</p>
-      </section>
-    </main>
-  </body>
+<div class="moves">
+  <button data-move="rock">Rock <kbd>R</kbd></button>
+  <button data-move="paper">Paper <kbd>P</kbd></button>
+  <button data-move="scissors">Scissors <kbd>S</kbd></button>
+</div>
+<div class="toolbar">
+  <label>Opponent
+    <select id="level">
+      <option value="full">Full ensemble</option>
+      <option value="frequency">Frequency counter</option>
+      <option value="random">Random baseline</option>
+    </select>
+  </label>
+  <button id="reset">Reset</button>
+  <button id="export">Export session</button>
+</div>
+<section>
+  <h2>Who is ahead</h2>
+  <svg id="chart" viewBox="0 0 600 120" preserveAspectRatio="none" role="img" aria-label="Your wins minus AI wins over time"><line x1="0" x2="600" y1="60" y2="60"/><polyline id="lead"/></svg>
+  <p id="summary"></p>
+</section>
+<section>
+  <h2>What the AI expected from you</h2>
+  <label class="bar">Rock <meter id="p-rock" max="1"></meter><span id="v-rock"></span></label>
+  <label class="bar">Paper <meter id="p-paper" max="1"></meter><span id="v-paper"></span></label>
+  <label class="bar">Scissors <meter id="p-scissors" max="1"></meter><span id="v-scissors"></span></label>
+  <p id="insight"></p>
+</section>
+<footer><a href="https://github.com/AbdullahSattorovv/rps-opponent-modeling">Method, benchmarks and source code</a></footer>
+</main>
+<script src="agent.js"></script>
+<script src="index.js"></script>
+</body>
 </html>

@@ -51,7 +51,7 @@ What this shows:
 - Uniform random play cannot be beaten on average, and the agent has no theoretical guarantee against an adversary.
 
 ## Evaluate on real play
-Use **Export session** in the game, then run `node benchmarks/replay.js rps-session.json`. Nothing is uploaded. Get players' consent before collecting their files.
+Use **Export session** in the game, then run `node benchmarks/replay.js rps-session.json`. Nothing is uploaded. Each file records its opponent setting; replay one setting at a time. Get players' consent before collecting their files.
 
 ## Run
 Open `index.html`. With Node 20+: `npm test`, `npm run benchmark`, `npm run robustness`.
