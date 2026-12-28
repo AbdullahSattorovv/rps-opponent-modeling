@@ -3,18 +3,18 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="A small Rock, Paper, Scissors game built with vanilla JavaScript." />
-    <title>Rock, Paper, Scissors | Abdullah Sattorov</title>
+    <meta name="description" content="Play Rock, Paper, Scissors against an online-learning opponent model." />
+    <title>RPS Opponent Modeling | Abdullah Sattorov</title>
     <link rel="stylesheet" href="style.css" />
-    <script src="game-logic.js" defer></script>
+    <script src="agent.js" defer></script>
     <script src="index.js" defer></script>
   </head>
   <body>
     <main class="page">
       <section class="game" aria-labelledby="game-title">
-        <p class="eyebrow">VANILLA JAVASCRIPT</p>
-        <h1 id="game-title">Rock, Paper, Scissors</h1>
-        <p class="intro">Choose a move. The score stays on this device.</p>
+        <p class="eyebrow">ONLINE LEARNING</p>
+        <h1 id="game-title">Can the AI read you?</h1>
+        <p class="intro">It learns your patterns as you play, entirely in your browser.</p>
 
         <div class="moves" aria-label="Choose your move">
           <button class="move-button" type="button" data-move="rock" aria-label="Choose rock">
@@ -32,9 +32,16 @@
         <p class="round" id="round" aria-live="polite"></p>
         <p class="score" id="score" aria-live="polite"></p>
 
+        <section class="panel" aria-label="Model prediction">
+<p>What the AI expected you to play last round</p>
+<label>Rock <meter id="p-rock" min="0" max="1"></meter> <span id="v-rock"></span></label>
+<label>Paper <meter id="p-paper" min="0" max="1"></meter> <span id="v-paper"></span></label>
+<label>Scissors <meter id="p-scissors" min="0" max="1"></meter> <span id="v-scissors"></span></label>
+<p id="insight"></p>
+</section>
+
         <div class="actions">
-          <button class="secondary-button" id="reset" type="button">Reset score</button>
-          <button class="primary-button" id="autoplay" type="button" aria-pressed="false">Auto play</button>
+          <button class="secondary-button" id="reset" type="button">Reset game and model</button>
         </div>
         <p class="hint">Keyboard: R, P, or S</p>
       </section>

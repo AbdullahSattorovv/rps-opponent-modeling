@@ -1,89 +1,46 @@
-const score = loadScore();
-const resultLabel = document.querySelector('#result');
-const roundLabel = document.querySelector('#round');
-const scoreLabel = document.querySelector('#score');
-const autoPlayButton = document.querySelector('#autoplay');
-let autoPlayTimer = null;
+const NAMES = ['rock', 'paper', 'scissors'];
+const $ = (s) => document.querySelector(s);
+let agent, next, score;
 
-function loadScore() {
-  const emptyScore = { wins: 0, losses: 0, ties: 0 };
-  try {
-    const saved = JSON.parse(localStorage.getItem('rps-score'));
-    const validScore = ['wins', 'losses', 'ties'].every(
-      (key) => Number.isSafeInteger(saved?.[key]) && saved[key] >= 0
-    );
-    if (!validScore) {
-      return { ...emptyScore };
-    }
-    return { wins: saved.wins, losses: saved.losses, ties: saved.ties };
-  } catch {
-    return { ...emptyScore };
-  }
+function reset() {
+  agent = RPSAgent.createAgent();
+  score = { wins: 0, losses: 0, ties: 0 };
+  next = agent.act();
+  $('#result').textContent = 'Make your move. The AI has already chosen.';
+  $('#round').textContent = '';
+  $('#insight').textContent = 'No data yet.';
+  render();
 }
 
-function saveScore() {
-  try {
-    localStorage.setItem('rps-score', JSON.stringify(score));
-  } catch {
-    // The current round still works when browser storage is disabled.
-  }
+function render(prediction = [1 / 3, 1 / 3, 1 / 3]) {
+  $('#score').textContent = `You ${score.wins}  ·  AI ${score.losses}  ·  Ties ${score.ties}`;
+  prediction.forEach((p, i) => {
+    $(`#p-${NAMES[i]}`).value = p;
+    $(`#v-${NAMES[i]}`).textContent = `${Math.round(p * 100)}%`;
+  });
 }
 
-function renderScore() {
-  scoreLabel.textContent = `Wins ${score.wins}  ·  Losses ${score.losses}  ·  Ties ${score.ties}`;
+function play(move) {
+  const used = next;
+  const result = RPSAgent.payoff(move, used.move);
+  score[result > 0 ? 'wins' : result < 0 ? 'losses' : 'ties'] += 1;
+  $('#result').textContent = result > 0 ? 'You win.' : result < 0 ? 'AI wins.' : 'Tie.';
+  $('#round').textContent = `You chose ${NAMES[move]}; the AI chose ${NAMES[used.move]}.`;
+  $('#insight').textContent =
+    `Leading model: ${used.leader}, shift ${used.shift} (weight ${Math.round(used.weight * 100)}%).`;
+  render(used.prediction);
+  agent.observe(move);
+  next = agent.act();
 }
 
-function playRound(playerMove) {
-  const computerMove = RockPaperScissors.randomMove();
-  const outcome = RockPaperScissors.getOutcome(playerMove, computerMove);
-  score[outcome] += 1;
-  const messages = { wins: 'You win.', losses: 'You lose.', ties: 'It is a tie.' };
-  resultLabel.textContent = messages[outcome];
-  roundLabel.textContent = `You chose ${playerMove}; the computer chose ${computerMove}.`;
-  renderScore();
-  saveScore();
-}
-
-function stopAutoPlay() {
-  if (autoPlayTimer !== null) {
-    window.clearInterval(autoPlayTimer);
-    autoPlayTimer = null;
-  }
-  autoPlayButton.textContent = 'Auto play';
-  autoPlayButton.setAttribute('aria-pressed', 'false');
-}
-
-document.querySelector('.moves').addEventListener('click', (event) => {
+$('.moves').addEventListener('click', (event) => {
   const button = event.target.closest('[data-move]');
-  if (button) playRound(button.dataset.move);
+  if (button) play(NAMES.indexOf(button.dataset.move));
 });
-
-document.querySelector('#reset').addEventListener('click', () => {
-  stopAutoPlay();
-  Object.assign(score, { wins: 0, losses: 0, ties: 0 });
-  resultLabel.textContent = 'Score reset. Choose a move.';
-  roundLabel.textContent = '';
-  renderScore();
-  saveScore();
-});
-
-autoPlayButton.addEventListener('click', () => {
-  if (autoPlayTimer !== null) {
-    stopAutoPlay();
-    return;
-  }
-  autoPlayButton.textContent = 'Stop auto play';
-  autoPlayButton.setAttribute('aria-pressed', 'true');
-  autoPlayTimer = window.setInterval(() => {
-    playRound(RockPaperScissors.randomMove());
-  }, 1000);
-});
-
+$('#reset').addEventListener('click', reset);
 document.addEventListener('keydown', (event) => {
   if (event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
-  const movesByKey = { r: 'rock', p: 'paper', s: 'scissors' };
-  const move = movesByKey[event.key.toLowerCase()];
-  if (move) playRound(move);
+  const move = ['r', 'p', 's'].indexOf(event.key.toLowerCase());
+  if (move >= 0) play(move);
 });
-
-renderScore();
+reset();
